@@ -58,11 +58,11 @@ export default function Groom() {
       {!q.data ? (
         <Loading />
       ) : (
-        <div className="grid gap-3 overflow-x-auto pb-2 md:grid-cols-4 xl:grid-cols-8">
+        <div className="grid gap-3 pb-2 md:grid-cols-4 min-[1800px]:grid-cols-8">
           {cols.map((c) => {
             const items = list.filter((o) => o.status === c);
             return (
-              <div key={c} className="min-w-44 rounded-xl bg-slate-100 p-2">
+              <div key={c} className="min-w-0 rounded-xl bg-slate-100 p-2">
                 <div className="mb-2 flex items-center justify-between px-1 text-sm font-semibold">
                   <span>{t(STATUS_LABELS[c])}</span>
                   <Badge color={STATUS_COLOR[c]}>{items.length}</Badge>

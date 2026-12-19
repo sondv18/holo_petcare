@@ -7,7 +7,7 @@ import { Download, Printer } from 'lucide-react';
 import { ORDER_KIND_LABELS, ORDER_KINDS, PAY_METHOD_LABELS, PAY_METHODS, type ReportDto } from '@petcare/shared';
 import { api, download, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
-import { fmtNum, fmtVnd } from '../lib/format.ts';
+import { fmtDate, fmtNum, fmtVnd } from '../lib/format.ts';
 import { toast } from '../lib/store.ts';
 import { PeriodPicker, presets, type Period } from '../components/PeriodPicker.tsx';
 import { Button, Card, Loading, cx } from '../components/ui.tsx';
@@ -177,7 +177,7 @@ function DayBars({ data: raw, from, to }: { data: ReportDto['byDay']; from: stri
   const h = hover !== null ? data[hover]! : null;
   return (
     <div>
-      <div className="mb-2 h-5 text-sm text-slate-600">{h ? `${h.day} · ${fmtVnd(h.revenue)} · ${t('{n} phiếu', { n: h.orders })}` : t('Rê chuột vào cột để xem số liệu')}</div>
+      <div className="mb-2 h-5 text-sm text-slate-600">{h ? `${fmtDate(h.day)} · ${fmtVnd(h.revenue)} · ${t('{n} phiếu', { n: h.orders })}` : t('Rê chuột vào cột để xem số liệu')}</div>
       <div className="flex h-40 items-end gap-[2px] border-b border-slate-200" onMouseLeave={() => setHover(null)}>
         {data.map((d, i) => (
           <div key={d.day} className="flex h-full min-w-0 flex-1 cursor-default items-end" onMouseEnter={() => setHover(i)}>
@@ -186,8 +186,8 @@ function DayBars({ data: raw, from, to }: { data: ReportDto['byDay']; from: stri
         ))}
       </div>
       <div className="mt-1 flex justify-between text-xs text-slate-400">
-        <span>{data[0]!.day}</span>
-        {data.length > 1 && <span>{data[data.length - 1]!.day}</span>}
+        <span>{fmtDate(data[0]!.day)}</span>
+        {data.length > 1 && <span>{fmtDate(data[data.length - 1]!.day)}</span>}
       </div>
     </div>
   );
