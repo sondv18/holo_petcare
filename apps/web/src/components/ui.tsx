@@ -160,6 +160,7 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
         <button
           key={it.id}
           type="button"
+          data-tour={`tab-${it.id}`}
           onClick={() => onChange(it.id)}
           className={cx(
             '-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold',

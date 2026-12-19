@@ -28,7 +28,7 @@ export default function Stays() {
         subtitle={b ? t('Đang dùng {u}/{n} chuồng ngày {d}', { u: b.occupancy.used, n: b.occupancy.total, d: fmtDate(day) }) : undefined}
         actions={
           can('stay.manage') && (
-            <Button onClick={() => setBook({})}>
+            <Button data-tour="stays-book" onClick={() => setBook({})}>
               <BedDouble size={16} /> {t('Đặt chuồng')}
             </Button>
           )
@@ -51,7 +51,7 @@ export default function Stays() {
       {!b ? (
         <Loading />
       ) : (
-        <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
+        <div data-tour="stays-board" className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
           {b.kennels
             .filter((k) => k.active)
             .map((k) => {
@@ -97,6 +97,7 @@ export default function Stays() {
             })}
         </div>
       )}
+      <div data-tour="stays-list">
       <Card title={t('Đang lưu trú và đặt trước')} className="mt-4">
         {!list.data ? (
           <Loading />
@@ -140,6 +141,7 @@ export default function Stays() {
           </div>
         )}
       </Card>
+      </div>
       {open && <OrderDetail id={open} onClose={() => setOpen(null)} />}
       {book && <StayDialog kennelId={book.kennelId} start={day >= todayIso() ? day : undefined} onClose={() => setBook(null)} onSaved={(o) => setOpen(o.id)} />}
     </div>

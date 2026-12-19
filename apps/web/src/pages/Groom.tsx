@@ -30,17 +30,17 @@ export default function Groom() {
         actions={
           can('groom.book') && (
             <>
-              <Button variant="outline" onClick={() => setBook('walkin')}>
+              <Button data-tour="groom-walkin" variant="outline" onClick={() => setBook('walkin')}>
                 <DoorOpen size={16} /> {t('Khách vào thẳng')}
               </Button>
-              <Button onClick={() => setBook('book')}>
+              <Button data-tour="groom-book" onClick={() => setBook('book')}>
                 <CalendarPlus size={16} /> {t('Đặt lịch')}
               </Button>
             </>
           )
         }
       />
-      <div className="mb-3 flex items-center gap-2">
+      <div data-tour="groom-day" className="mb-3 flex items-center gap-2">
         <Button variant="ghost" size="sm" onClick={() => setDay(addDays(day, -1))} aria-label={t('Hôm trước')}>
           <ChevronLeft size={16} />
         </Button>
@@ -58,7 +58,7 @@ export default function Groom() {
       {!q.data ? (
         <Loading />
       ) : (
-        <div className="grid gap-3 pb-2 md:grid-cols-4 min-[1800px]:grid-cols-8">
+        <div data-tour="groom-board" className="grid gap-3 pb-2 md:grid-cols-4 min-[1800px]:grid-cols-8">
           {cols.map((c) => {
             const items = list.filter((o) => o.status === c);
             return (

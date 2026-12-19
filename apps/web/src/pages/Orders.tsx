@@ -31,13 +31,13 @@ export default function Orders() {
         subtitle={t('Tra cứu mọi phiếu grooming, lưu trú và bán hàng.')}
         actions={
           can('report.view') && (
-            <Button variant="outline" onClick={() => void download(`/api/v1/orders/export?${qs}`, 'phieu.xlsx')}>
+            <Button data-tour="orders-export" variant="outline" onClick={() => void download(`/api/v1/orders/export?${qs}`, 'phieu.xlsx')}>
               <FileSpreadsheet size={16} /> {t('Xuất Excel')}
             </Button>
           )
         }
       />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div data-tour="orders-filter" className="mb-4 flex flex-wrap items-center gap-2">
         <div className="relative w-full max-w-xs">
           <Search size={16} className="absolute left-3 top-3 text-slate-400" />
           <Input value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} placeholder={t('Mã phiếu, tên thú, chủ nuôi, điện thoại')} className="pl-9" />
@@ -60,6 +60,7 @@ export default function Orders() {
         <span className="text-slate-400">→</span>
         <Input type="date" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} className="w-40!" />
       </div>
+      <div data-tour="orders-list">
       <Card>
         {!list.data ? (
           <Loading />
@@ -105,6 +106,7 @@ export default function Orders() {
           </div>
         )}
       </Card>
+      </div>
       {open && <OrderDetail id={open} onClose={() => setOpen(null)} />}
     </div>
   );

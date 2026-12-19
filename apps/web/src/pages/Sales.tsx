@@ -76,6 +76,7 @@ export default function Sales() {
     <div>
       <PageHeader title={t('Bán hàng')} subtitle={t('Thức ăn, phụ kiện, sản phẩm chăm sóc. Bán xong tự trừ kho.')} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div data-tour="sales-products">
         <Card>
           <div className="relative mb-3">
             <Search size={16} className="absolute left-3 top-3 text-slate-400" />
@@ -102,6 +103,8 @@ export default function Sales() {
             </div>
           )}
         </Card>
+        </div>
+        <div data-tour="sales-cart">
         <Card title={t('Đơn bán')}>
           {!cart.length ? (
             <div className="py-6 text-center text-sm text-slate-400">{t('Chọn hàng bên trái')}</div>
@@ -167,6 +170,7 @@ export default function Sales() {
             </Button>
           </div>
         </Card>
+        </div>
       </div>
     </div>
   );

@@ -45,10 +45,11 @@ export function ServicesTab() {
   const [edit, setEdit] = useState<ServiceDto | 'new' | null>(null);
   if (!q.data) return <Loading />;
   return (
+    <div data-tour="svc-list">
     <Card
       title={t('Dịch vụ và bảng giá')}
       actions={
-        <Button size="sm" onClick={() => setEdit('new')}>
+        <Button data-tour="svc-add" size="sm" onClick={() => setEdit('new')}>
           <Plus size={14} /> {t('Thêm dịch vụ')}
         </Button>
       }
@@ -82,6 +83,7 @@ export function ServicesTab() {
       </div>
       {edit && <ServiceDialog s={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}
     </Card>
+    </div>
   );
 }
 
@@ -197,10 +199,11 @@ export function KennelsTab() {
   const [edit, setEdit] = useState<KennelDto | 'new' | null>(null);
   if (!q.data) return <Loading />;
   return (
+    <div data-tour="kennel-list">
     <Card
       title={t('Chuồng lưu trú')}
       actions={
-        <Button size="sm" onClick={() => setEdit('new')}>
+        <Button data-tour="kennel-add" size="sm" onClick={() => setEdit('new')}>
           <Plus size={14} /> {t('Thêm chuồng')}
         </Button>
       }
@@ -221,6 +224,7 @@ export function KennelsTab() {
       </div>
       {edit && <KennelDialog k={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}
     </Card>
+    </div>
   );
 }
 

@@ -25,12 +25,13 @@ export default function Products() {
         subtitle={t('Không bán quá số tồn. Kiểm kho ghi chênh lệch kèm lý do.')}
         actions={
           can('product.manage') && (
-            <Button onClick={() => setEdit('new')}>
+            <Button data-tour="products-add" onClick={() => setEdit('new')}>
               <Plus size={16} /> {t('Thêm hàng')}
             </Button>
           )
         }
       />
+      <div data-tour="products-list">
       <Card>
         {!products.data ? (
           <Loading />
@@ -80,6 +81,7 @@ export default function Products() {
           </div>
         )}
       </Card>
+      </div>
       {edit && <ProductDialog p={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}
       {stock && <StockDialog p={stock} onClose={() => setStock(null)} />}
     </div>

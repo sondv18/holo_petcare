@@ -53,16 +53,17 @@ export default function Pets() {
         subtitle={t('Chủ nuôi và hồ sơ thú cưng: cân nặng, tiêm phòng, dị ứng, cảnh báo cắn.')}
         actions={
           can('pet.manage') && (
-            <Button onClick={() => setQuick(true)}>
+            <Button data-tour="pets-add" onClick={() => setQuick(true)}>
               <Plus size={16} /> {t('Khách mới')}
             </Button>
           )
         }
       />
-      <div className="relative mb-4 max-w-md">
+      <div data-tour="pets-search" className="relative mb-4 max-w-md">
         <Search size={16} className="absolute left-3 top-3 text-slate-400" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Số điện thoại, tên chủ hoặc tên thú cưng')} className="pl-9" inputMode="search" />
       </div>
+      <div data-tour="pets-list">
       <Card>
         {!list.data ? (
           <Loading />
@@ -106,6 +107,7 @@ export default function Pets() {
           </div>
         )}
       </Card>
+      </div>
       {owner && <OwnerDialog id={owner === 'new' ? null : owner} onClose={() => setOwner(null)} onPet={setPet} />}
       {pet && <PetDialog id={pet} onClose={() => setPet(null)} />}
       {quick && (

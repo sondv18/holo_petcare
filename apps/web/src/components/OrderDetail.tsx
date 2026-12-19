@@ -115,6 +115,7 @@ export function OrderDetail({ id, onClose }: { id: string; onClose: () => void }
       {o.allergies && <div className="mb-3 rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900">{t('Dị ứng: {x}', { x: o.allergies })}</div>}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-4">
+          <div data-tour="od-info">
           <Card>
             <div className="grid gap-2 text-sm sm:grid-cols-2">
               <Info label={t('Thú cưng')}>{o.petName ? `${o.petName}${o.petBreed ? ` (${o.petBreed})` : ''}` : t('Khách lẻ')}</Info>
@@ -146,9 +147,10 @@ export function OrderDetail({ id, onClose }: { id: string; onClose: () => void }
               {o.note && <Info label={t('Ghi chú')}>{o.note}</Info>}
             </div>
           </Card>
+          </div>
 
           {/* nút thao tác */}
-          <div className="flex flex-wrap gap-2">
+          <div data-tour="od-actions" className="flex flex-wrap gap-2">
             {o.kind === 'groom' && o.status === 'booked' && can('groom.book') && (
               <Button
                 onClick={() =>
@@ -313,11 +315,18 @@ export function OrderDetail({ id, onClose }: { id: string; onClose: () => void }
             </Button>
           </div>
 
-          <Lines o={o} isOpen={isOpen} act={act} onAsk={open} />
-          {o.kind === 'stay' && <CarePanel o={o} />}
+          <div data-tour="od-lines">
+            <Lines o={o} isOpen={isOpen} act={act} onAsk={open} />
+          </div>
+          {o.kind === 'stay' && (
+            <div data-tour="od-care">
+              <CarePanel o={o} />
+            </div>
+          )}
         </div>
 
         <div className="space-y-4">
+          <div data-tour="od-pay">
           <Card title={t('Thanh toán')}>
             <Row label={t('Tạm tính')} v={fmtVnd(o.subtotal)} />
             {o.discount > 0 && <Row label={`${t('Giảm giá')}${o.discountReason ? ` (${o.discountReason})` : ''}`} v={`−${fmtVnd(o.discount)}`} />}
@@ -340,6 +349,7 @@ export function OrderDetail({ id, onClose }: { id: string; onClose: () => void }
               ))}
             </div>
           </Card>
+          </div>
           <Incidents o={o} isOpen={isOpen} act={act} onAsk={open} />
           <Photos o={o} act={act} />
           <Card title={t('Nhật ký phiếu')}>

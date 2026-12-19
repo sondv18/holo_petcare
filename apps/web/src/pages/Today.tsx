@@ -10,6 +10,7 @@ import { t } from '../lib/i18n.ts';
 import { fmtDate, fmtVnd } from '../lib/format.ts';
 import { hhmm } from '../lib/pet.ts';
 import { Card, Loading, PageHeader } from '../components/ui.tsx';
+import { OnboardingChecklist } from '../onboarding/index.ts';
 import { OrderDetail } from '../components/OrderDetail.tsx';
 import { PetDialog } from './Pets.tsx';
 
@@ -43,12 +44,14 @@ export default function TodayPage() {
   return (
     <div>
       <PageHeader title={t('Hôm nay')} subtitle={fmtDate(d.day)} />
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <OnboardingChecklist />
+      <div data-tour="today-stats" className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat to="/groom" icon={<Scissors size={18} />} label={t('Grooming đang làm')} value={String(d.groomOpen)} hint={t('{n} lịch đã đặt', { n: d.groomBooked })} />
         <Stat to="/stays" icon={<BedDouble size={18} />} label={t('Đang lưu trú')} value={`${d.inHouse}/${d.kennels}`} hint={t('chuồng có thú')} />
         <Stat to="/orders" icon={<Wallet size={18} />} label={t('Doanh thu chốt hôm nay')} value={fmtVnd(d.revenue)} />
         <Stat to="/cash" icon={<Wallet size={18} />} label={t('Tiền đã thu hôm nay')} value={fmtVnd(d.collected)} hint={t('gồm cọc, trừ hoàn')} />
       </div>
+      <div data-tour="today-reminders">
       <Card title={t('Nhắc lịch')}>
         {!groups.length && <div className="text-sm text-slate-400">{t('Không có việc cần nhắc')}</div>}
         <div className="grid gap-4 lg:grid-cols-2">
@@ -73,6 +76,7 @@ export default function TodayPage() {
           ))}
         </div>
       </Card>
+      </div>
       {order && <OrderDetail id={order} onClose={() => setOrder(null)} />}
       {pet && <PetDialog id={pet} onClose={() => setPet(null)} />}
     </div>
