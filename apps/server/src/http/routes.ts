@@ -63,7 +63,7 @@ import * as today from '../app/today.ts';
 import * as cash from '../app/cash.ts';
 import * as payroll from '../app/payroll.ts';
 import * as reports from '../app/reports.ts';
-import { requirePerm } from '../app/perm.ts';
+import { requirePerm, staffIdOf } from '../app/perm.ts';
 import { reqLang, SESSION_COOKIE } from './app.ts';
 import { backupOptions, createBackup, listBackups } from '../core/backup.ts';
 import fs from 'node:fs';
@@ -166,7 +166,7 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
   });
   app.get(`${P}/auth/me`, async (req) => {
     const a = actorOf(req);
-    const me: MeDto = { id: a.userId, username: a.username, fullName: a.fullName, role: a.role, permissions: permissionsOf(a.role), csrfToken: req.csrf ?? '' };
+    const me: MeDto = { id: a.userId, username: a.username, fullName: a.fullName, role: a.role, permissions: permissionsOf(a.role), staffId: staffIdOf(ctx, a.userId), csrfToken: req.csrf ?? '' };
     return me;
   });
   app.post(`${P}/auth/password`, async (req) => {

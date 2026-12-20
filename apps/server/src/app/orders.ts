@@ -26,7 +26,7 @@ import type { Actor, AppContext } from '../core/context.ts';
 import type { Row } from '../db/database.ts';
 import { badRequest, conflict, forbidden, notFound } from '../core/errors.ts';
 import { uuidv7 } from '../core/ids.ts';
-import { requirePerm } from './perm.ts';
+import { assertOwnGroomJob, requirePerm } from './perm.ts';
 import { shopDay } from './shop.ts';
 import { assertOpen } from './payroll.ts';
 import { moveStock } from './catalog.ts';
@@ -352,6 +352,7 @@ export function setDiscount(ctx: AppContext, actor: Actor, id: string, i: z.infe
 export function addExtra(ctx: AppContext, actor: Actor, id: string, i: z.infer<typeof ExtraInput>, quote: (o: Row, serviceId: string) => { name: string; price: number; minutes: number }): OrderDto {
   const o0 = orderRow(ctx, id);
   requirePerm(actor, o0.kind === 'stay' ? 'stay.care' : 'groom.work');
+  assertOwnGroomJob(ctx, actor, id);
   if (ctx.db.get('SELECT 1 FROM order_lines WHERE client_key = ?', i.clientKey)) return getOrder(ctx, actor, id);
   ctx.db.tx(() => {
     const o = orderRow(ctx, id);
@@ -437,6 +438,7 @@ export function refreshMinutes(ctx: AppContext, id: string): void {
 export function addIncident(ctx: AppContext, actor: Actor, id: string, i: z.infer<typeof IncidentInput>): OrderDto {
   const o0 = orderRow(ctx, id);
   requirePerm(actor, o0.kind === 'stay' ? 'stay.care' : 'groom.work');
+  assertOwnGroomJob(ctx, actor, id);
   if (ctx.db.get('SELECT 1 FROM incidents WHERE client_key = ?', i.clientKey)) return getOrder(ctx, actor, id);
   ctx.db.tx(() => {
     assertEditable(orderRow(ctx, id));
@@ -464,6 +466,7 @@ export function ackIncident(ctx: AppContext, actor: Actor, id: string, incidentI
 export function addOrderPhoto(ctx: AppContext, actor: Actor, id: string, kind: 'in' | 'out', data: string): OrderDto {
   const o0 = orderRow(ctx, id);
   requirePerm(actor, o0.kind === 'stay' ? 'stay.care' : 'groom.work');
+  assertOwnGroomJob(ctx, actor, id);
   ctx.db.tx(() => {
     if (o0.status === 'cancelled') throw conflict('CANCELLED', 'Phiếu đã hủy');
     addPhoto(ctx, actor, 'order', id, kind, data);

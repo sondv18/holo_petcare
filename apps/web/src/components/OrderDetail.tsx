@@ -16,6 +16,7 @@ import {
   type CareKind,
   type CareLogDto,
   type MedDto,
+  type MeDto,
   type OrderDto,
   type PayMethod,
 } from '@petcare/shared';
@@ -35,6 +36,7 @@ type Ask = { title: string; body: (set: (k: string, v: string) => void, v: Recor
 export function OrderDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const qc = useQueryClient();
   const can = useApp((s) => s.can);
+  const me = useApp((s) => s.me);
   const q = useOrder(id);
   const [ask, setAsk] = useState<Ask>(null);
   const [vals, setVals] = useState<Record<string, string>>({});
@@ -67,6 +69,7 @@ export function OrderDetail({ id, onClose }: { id: string; onClose: () => void }
   if (!o) return <Modal open onClose={onClose} title="…" children={<Loading />} />;
   const isOpen = !['done', 'cancelled', 'no_show'].includes(o.status);
   const next = o.kind === 'groom' ? nextGroomStatus(o.status) : null;
+  const ownJob = ownJobOf(o, me);
   const methodSel = (set: (k: string, v: string) => void, v: Record<string, string>) => (
     <Field label={t('Hình thức')}>
       <Select value={v.method ?? 'cash'} onChange={(e) => set('method', e.target.value)}>
@@ -174,7 +177,7 @@ export function OrderDetail({ id, onClose }: { id: string; onClose: () => void }
                 {t('Nhận thú')}
               </Button>
             )}
-            {o.kind === 'groom' && next && o.status !== 'booked' && can('groom.work') && (
+            {o.kind === 'groom' && next && o.status !== 'booked' && can('groom.work') && ownJob && (
               <Button loading={busy} onClick={() => void act(() => api.post(`/groom/${id}/advance`, { from: o.status }))}>
                 {t('Chuyển sang: {s}', { s: t(STATUS_LABELS[next]) })}
               </Button>
@@ -422,6 +425,14 @@ const EVENT_LABELS: Record<string, string> = {
   close: 'Chốt phiếu',
 };
 
+/** Đặc tả mục 8: thợ grooming chỉ thao tác phiếu của mình (máy chủ kiểm lại). */
+function ownJobOf(o: OrderDto, me: MeDto | null): boolean {
+  return o.kind !== 'groom' || me?.role !== 'groomer' || (!!me.staffId && o.groom?.groomerId === me.staffId);
+}
+function useOwnJob(o: OrderDto): boolean {
+  return ownJobOf(o, useApp((s) => s.me));
+}
+
 function Info({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
@@ -482,7 +493,8 @@ function Lines({ o, isOpen, act, onAsk }: { o: OrderDto; isOpen: boolean; act: A
   const services = useServices();
   const products = useProducts();
   const [add, setAdd] = useState<{ kind: 'service' | 'product' | 'surcharge'; refId: string; name: string; qty: string; price: string }>({ kind: 'service', refId: '', name: '', qty: '1', price: '' });
-  const canAdd = isOpen && o.kind !== 'retail' && can(o.kind === 'stay' ? 'stay.care' : 'groom.work');
+  const ownJob = useOwnJob(o);
+  const canAdd = isOpen && o.kind !== 'retail' && can(o.kind === 'stay' ? 'stay.care' : 'groom.work') && ownJob;
   const canApprove = can(o.kind === 'stay' ? 'stay.manage' : 'groom.book');
   const svcs = (services.data ?? []).filter((s) => s.active && (o.kind === 'stay' ? true : s.kind !== 'stay'));
   return (
@@ -622,7 +634,8 @@ function Lines({ o, isOpen, act, onAsk }: { o: OrderDto; isOpen: boolean; act: A
 
 function Incidents({ o, isOpen, act, onAsk }: { o: OrderDto; isOpen: boolean; act: Act; onAsk: (a: NonNullable<Ask>) => void }) {
   const can = useApp((s) => s.can);
-  const canAdd = isOpen && o.kind !== 'retail' && can(o.kind === 'stay' ? 'stay.care' : 'groom.work');
+  const ownJob = useOwnJob(o);
+  const canAdd = isOpen && o.kind !== 'retail' && can(o.kind === 'stay' ? 'stay.care' : 'groom.work') && ownJob;
   if (o.kind === 'retail') return null;
   return (
     <Card
@@ -692,8 +705,9 @@ function Incidents({ o, isOpen, act, onAsk }: { o: OrderDto; isOpen: boolean; ac
 function Photos({ o, act }: { o: OrderDto; act: Act }) {
   const can = useApp((s) => s.can);
   const [kind, setKind] = useState<'in' | 'out'>(o.status === 'ready' || o.status === 'checking' ? 'out' : 'in');
+  const ownJob = useOwnJob(o);
   if (o.kind === 'retail') return null;
-  const canAdd = o.status !== 'cancelled' && can(o.kind === 'stay' ? 'stay.care' : 'groom.work');
+  const canAdd = o.status !== 'cancelled' && can(o.kind === 'stay' ? 'stay.care' : 'groom.work') && ownJob;
   return (
     <Card title={t('Ảnh tình trạng')}>
       <div className="flex flex-wrap gap-2">

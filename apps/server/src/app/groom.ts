@@ -19,9 +19,9 @@ import {
 } from '@petcare/shared';
 import type { Actor, AppContext } from '../core/context.ts';
 import type { Row } from '../db/database.ts';
-import { badRequest, conflict, forbidden, notFound } from '../core/errors.ts';
+import { badRequest, conflict, notFound } from '../core/errors.ts';
 import { uuidv7 } from '../core/ids.ts';
-import { requirePerm } from './perm.ts';
+import { assertOwnGroomJob, requirePerm } from './perm.ts';
 import { getShop, shopDay } from './shop.ts';
 import { getPolicy, getService } from './catalog.ts';
 import { petRow } from './customers.ts';
@@ -205,10 +205,7 @@ export function advanceGroom(ctx: AppContext, actor: Actor, id: string, expect: 
     if (o.status === 'booked') throw conflict('NOT_CHECKED_IN', 'Nhận thú trước khi làm');
     const g = ctx.db.get<Row>('SELECT * FROM groom_jobs WHERE order_id = ?', id)!;
     if (!g.groomer_id) throw badRequest('Phân thợ trước khi bắt đầu');
-    if (actor.role === 'groomer') {
-      const me = ctx.db.get<Row>('SELECT id FROM staff WHERE user_id = ?', actor.userId);
-      if (!me || me.id !== g.groomer_id) throw forbidden('Phiếu này của thợ khác');
-    }
+    assertOwnGroomJob(ctx, actor, id);
     ctx.db.run('UPDATE orders SET status = ?, updated_by = ?, updated_at = ? WHERE id = ?', next, actor.userId, ctx.now(), id);
     event(ctx, actor, id, 'status', o.status, next);
   });

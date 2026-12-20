@@ -29,6 +29,8 @@ export interface MeDto {
   role: SystemRole;
   /** Quyền của vai trò, để giao diện ẩn/hiện chức năng (máy chủ vẫn kiểm lại). */
   permissions: Permission[];
+  /** Nhân viên gắn với tài khoản (thợ grooming chỉ thao tác phiếu của mình); null nếu chưa gắn. */
+  staffId: string | null;
   csrfToken: string;
 }
 

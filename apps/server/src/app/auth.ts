@@ -8,6 +8,7 @@ import type { Row } from '../db/database.ts';
 import { AppError, conflict, forbidden } from '../core/errors.ts';
 import { randomToken, sha256, uuidv7 } from '../core/ids.ts';
 import { hashSecret, safeEqual, verifySecret } from '../core/security.ts';
+import { staffIdOf } from './perm.ts';
 
 const SESSION_TTL = 30 * 24 * 3600_000;
 
@@ -69,7 +70,7 @@ export function login(ctx: AppContext, input: z.infer<typeof LoginInput>, ip: st
     ctx.db.run('UPDATE users SET last_login_at = ? WHERE id = ?', now, u.id);
     ctx.audit({ userId: u.id, username: u.username, fullName: u.full_name, role: u.role, sessionId: sid, ip }, 'login', 'user', u.id);
   });
-  return { token, me: { id: u.id, username: u.username, fullName: u.full_name, role: u.role, permissions: permissionsOf(u.role), csrfToken: csrf } };
+  return { token, me: { id: u.id, username: u.username, fullName: u.full_name, role: u.role, permissions: permissionsOf(u.role), staffId: staffIdOf(ctx, u.id), csrfToken: csrf } };
 }
 
 export function resolveSession(ctx: AppContext, token: string | undefined): { actor: Actor; csrf: string } | null {
