@@ -752,4 +752,7 @@ export const EN: Record<string, string> = {
   // Petcare
   'Khi giao': 'At hand-over',
   'Kho': 'Stock',
+
+  // Ô giờ 24h
+  'Giờ': 'Hour',
 };

@@ -11,7 +11,7 @@ import { Appearance } from '../components/Appearance.tsx';
 import { LegalSummary } from '../components/Terms.tsx';
 import { KennelsTab, ServicesTab } from './Catalog.tsx';
 import { fmtDateTime } from '../lib/format.ts';
-import { Button, Card, Field, Input, Loading, PageHeader, Select, Tabs } from '../components/ui.tsx';
+import { Button, Card, Field, Input, Loading, PageHeader, Select, Tabs, TimeInput } from '../components/ui.tsx';
 import { OnboardingSettingsCard } from '../onboarding/index.ts';
 
 type Tab = 'shop' | 'services' | 'kennels' | 'appearance' | 'account';
@@ -158,10 +158,10 @@ function Shop() {
               <Input type="number" min={1} value={pol.vaccineRemindDays} onChange={(e) => setPol({ ...pol, vaccineRemindDays: Number(e.target.value) || 1 })} />
             </Field>
             <Field label={t('Giờ mở cửa')}>
-              <Input type="time" value={hm(pol.openMinute)} onChange={(e) => setPol({ ...pol, openMinute: mins(e.target.value) })} />
+              <TimeInput value={hm(pol.openMinute)} onChange={(v) => setPol({ ...pol, openMinute: mins(v) })} />
             </Field>
             <Field label={t('Giờ đóng cửa')}>
-              <Input type="time" value={hm(pol.closeMinute)} onChange={(e) => setPol({ ...pol, closeMinute: mins(e.target.value) })} />
+              <TimeInput value={hm(pol.closeMinute)} onChange={(v) => setPol({ ...pol, closeMinute: mins(v) })} />
             </Field>
             <Field label={t('Vắc xin bắt buộc khi lưu trú: chó')} hint={t('Cách nhau dấu phẩy. Thiếu hoặc hết hạn thì không nhận lưu trú.')} className="sm:col-span-2">
               {vacc('dog')}
