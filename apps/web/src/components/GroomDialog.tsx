@@ -8,7 +8,7 @@ import { fmtVnd } from '../lib/format.ts';
 import { toast } from '../lib/store.ts';
 import { newKey } from '../lib/live.ts';
 import { fromLocalInput, toLocalInput, usePet, usePolicy, useServices, useStaff } from '../lib/pet.ts';
-import { Button, Field, Input, Modal, Select, Textarea, cx } from './ui.tsx';
+import { Button, DateTimeInput, Field, Modal, Select, Textarea, cx } from './ui.tsx';
 import { PetPicker } from './PetPicker.tsx';
 
 function nextSlot(): number {
@@ -113,7 +113,7 @@ export function GroomDialog({ order, onClose, onSaved, walkIn, at }: { order?: O
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={t('Giờ hẹn')}>
-            <Input type="datetime-local" value={time} onChange={(e) => setTime(e.target.value)} />
+            <DateTimeInput value={time} onChange={setTime} />
           </Field>
           <Field label={t('Thợ')} hint={t('Có thể phân thợ sau, trước khi bắt đầu tắm')}>
             <Select value={groomer} onChange={(e) => setGroomer(e.target.value)}>

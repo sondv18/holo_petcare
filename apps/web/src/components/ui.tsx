@@ -81,6 +81,18 @@ export function TimeInput({ value, onChange, step = 5, disabled, className }: { 
   );
 }
 
+/** Ô ngày + ô giờ 24h, thay ô datetime-local (trình duyệt tiếng Việt hiện kiểu 12 giờ). Giá trị giữ dạng YYYY-MM-DDTHH:MM như ô datetime-local. */
+export function DateTimeInput({ value, onChange, step = 5 }: { value: string; onChange: (v: string) => void; step?: number }) {
+  const day = value.slice(0, 10);
+  const hm = value.slice(11, 16) || '09:00';
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <input type="date" aria-label={t('Ngày')} className={cx('h-10 w-44 px-3', FIELD)} value={day} onChange={(e) => e.target.value && onChange(`${e.target.value}T${hm}`)} />
+      <TimeInput className="w-36" step={step} value={hm} onChange={(x) => onChange(`${day}T${x}`)} />
+    </div>
+  );
+}
+
 export function Field({ label, children, hint, className }: { label: ReactNode; children: ReactNode; hint?: ReactNode; className?: string }) {
   return (
     <label className={cx('block', className)}>

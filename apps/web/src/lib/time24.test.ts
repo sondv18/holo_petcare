@@ -24,7 +24,7 @@ describe('Ô chọn giờ 24h', () => {
   });
 });
 
-const BAD = /<(Input|input)\b[^>]*type="(time)"/;
+const BAD = /<(Input|input)\b[^>]*type="(datetime-local|time)"/;
 
 describe('Không dùng ô giờ của trình duyệt (máy tiếng Việt hiện kiểu 12 giờ)', () => {
   it('giao diện không còn ô chọn giờ của trình duyệt', () => {

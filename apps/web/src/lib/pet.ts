@@ -30,7 +30,7 @@ export const STATUS_COLOR: Record<OrderStatus, string> = {
 export const kg = (g: number) => `${(g / 1000).toLocaleString(loc(), { maximumFractionDigits: 1 })} kg`;
 export const hhmm = (ms: number | null | undefined) => (ms ? new Date(ms).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit', hour12: false }) : '');
 
-/** Giờ địa phương của trình duyệt, dạng giá trị cho ô datetime-local. */
+/** Giờ địa phương của trình duyệt, dạng YYYY-MM-DDTHH:MM (giá trị của DateTimeInput). */
 export function toLocalInput(ms: number): string {
   const d = new Date(ms);
   const p = (n: number) => String(n).padStart(2, '0');
