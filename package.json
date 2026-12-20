@@ -1,6 +1,6 @@
 {
   "name": "petcare-holoai",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "HOLO Petcare - quản lý spa và khách sạn thú cưng: hồ sơ thú cưng, grooming, lưu trú theo chuồng, bán hàng, tiền công, thu chi; chạy trên máy hoặc trên VPS",
