@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { FileSpreadsheet, ReceiptText, Search } from 'lucide-react';
 import { ORDER_KIND_LABELS, ORDER_KINDS, STATUS_LABELS, type OrderDto } from '@petcare/shared';
-import { api, download } from '../lib/api.ts';
+import { api, download, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { fmtDate, fmtVnd, todayIso } from '../lib/format.ts';
-import { useApp } from '../lib/store.ts';
+import { toast, useApp } from '../lib/store.ts';
 import { STATUS_COLOR } from '../lib/pet.ts';
 import { Badge, Button, Card, Empty, Input, Loading, PageHeader, Select } from '../components/ui.tsx';
 import { OrderDetail } from '../components/OrderDetail.tsx';
@@ -31,7 +31,7 @@ export default function Orders() {
         subtitle={t('Tra cứu mọi phiếu grooming, lưu trú và bán hàng.')}
         actions={
           can('report.view') && (
-            <Button data-tour="orders-export" variant="outline" onClick={() => void download(`/api/v1/orders/export?${qs}`, 'phieu.xlsx')}>
+            <Button data-tour="orders-export" variant="outline" onClick={() => void download(`/orders/export?${qs}`, 'phieu.xlsx').catch((e) => toast(errMsg(e), 'error'))}>
               <FileSpreadsheet size={16} /> {t('Xuất Excel')}
             </Button>
           )
