@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("HOLO Petcare")]
 [assembly: AssemblyProduct("HOLO Petcare")]
-[assembly: AssemblyDescription("Quan ly quan cat toc - GPL-3.0-or-later")]
+[assembly: AssemblyDescription("Quan ly spa va khach san thu cung - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Petcare contributors - GPL-3.0-or-later")]
 
 namespace PetcareHoloAI
