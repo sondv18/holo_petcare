@@ -3,9 +3,9 @@ import { getLang } from './i18n.ts';
 
 export const loc = () => (getLang() === 'en' ? 'en-US' : 'vi-VN');
 
-export const fmtNum = (n: number) => new Intl.NumberFormat(loc()).format(n);
-/** Tiền đồng: 70.000 ₫ (lưu số nguyên đồng). */
-export const fmtVnd = (n: number) => new Intl.NumberFormat(loc(), { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(n);
+export const fmtNum = (n: number) => new Intl.NumberFormat(loc()).format(n || 0);
+/** Tiền đồng: 70.000 ₫ (lưu số nguyên đồng). Làm tròn trước để không hiện -0 ₫ (vd. -0, -0,4). */
+export const fmtVnd = (n: number) => new Intl.NumberFormat(loc(), { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(Math.round(n) || 0);
 export const fmtUsd = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: n < 1 ? 4 : 2 }).format(n);
 export const fmtDateTime = (ms: number | null | undefined) =>
   ms ? new Intl.DateTimeFormat(loc(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(ms) : '';
