@@ -20,8 +20,9 @@ interface Today {
   groomBooked: number;
   inHouse: number;
   kennels: number;
-  revenue: number;
-  collected: number;
+  /** null: vai trò không có quyền xem (máy chủ không gửi số). */
+  revenue: number | null;
+  collected: number | null;
   reminders: ReminderDto[];
 }
 
@@ -48,8 +49,8 @@ export default function TodayPage() {
       <div data-tour="today-stats" className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat to="/groom" icon={<Scissors size={18} />} label={t('Grooming đang làm')} value={String(d.groomOpen)} hint={t('{n} lịch đã đặt', { n: d.groomBooked })} />
         <Stat to="/stays" icon={<BedDouble size={18} />} label={t('Đang lưu trú')} value={`${d.inHouse}/${d.kennels}`} hint={t('chuồng có thú')} />
-        <Stat to="/orders" icon={<Wallet size={18} />} label={t('Doanh thu chốt hôm nay')} value={fmtVnd(d.revenue)} />
-        <Stat to="/cash" icon={<Wallet size={18} />} label={t('Tiền đã thu hôm nay')} value={fmtVnd(d.collected)} hint={t('gồm cọc, trừ hoàn')} />
+        {d.revenue !== null && <Stat to="/orders" icon={<Wallet size={18} />} label={t('Doanh thu chốt hôm nay')} value={fmtVnd(d.revenue)} />}
+        {d.collected !== null && <Stat to="/cash" icon={<Wallet size={18} />} label={t('Tiền đã thu hôm nay')} value={fmtVnd(d.collected)} hint={t('gồm cọc, trừ hoàn')} />}
       </div>
       <div data-tour="today-reminders">
       <Card title={t('Nhắc lịch')}>

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Màn Hôm nay: nhắc lịch (grooming sắp tới, nhận/trả chuồng, quá hạn trả, tiêm phòng sắp hết hạn, phiếu còn nợ) (BR-45).
-import { addDays, dayOf, type ReminderDto } from '@petcare/shared';
+import { addDays, dayOf, roleCan, type ReminderDto } from '@petcare/shared';
 import type { Actor, AppContext } from '../core/context.ts';
 import type { Row } from '../db/database.ts';
 import { requirePerm } from './perm.ts';
@@ -49,8 +49,11 @@ export function todaySummary(ctx: AppContext, actor: Actor) {
     groomBooked: one("SELECT COUNT(*) AS n FROM orders WHERE kind = 'groom' AND status = 'booked'").n as number,
     inHouse: one("SELECT COUNT(*) AS n FROM orders WHERE kind = 'stay' AND status = 'checked_in'").n as number,
     kennels: one('SELECT COUNT(*) AS n FROM kennels WHERE active = 1').n as number,
-    revenue: one("SELECT COALESCE(SUM(total), 0) AS s FROM orders WHERE status = 'done' AND closed_day = ?", today).s as number,
-    collected: one("SELECT COALESCE(SUM(CASE WHEN kind = 'refund' THEN -amount ELSE amount END), 0) AS s FROM payments WHERE day = ?", today).s as number,
+    // Số tiền chỉ cho vai trò có màn tương ứng (Phiếu: order.pay, Thu chi: cash.manage); thợ, chăm sóc nhận null
+    revenue: roleCan(actor.role, 'order.pay') ? (one("SELECT COALESCE(SUM(total), 0) AS s FROM orders WHERE status = 'done' AND closed_day = ?", today).s as number) : null,
+    collected: roleCan(actor.role, 'cash.manage')
+      ? (one("SELECT COALESCE(SUM(CASE WHEN kind = 'refund' THEN -amount ELSE amount END), 0) AS s FROM payments WHERE day = ?", today).s as number)
+      : null,
     reminders: reminders(ctx, actor),
   };
 }

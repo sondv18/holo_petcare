@@ -109,6 +109,16 @@ describe('Phân quyền theo vai trò (đặc tả mục 8)', () => {
     expect(wrong).toEqual([]);
   });
 
+  it('Màn Hôm nay: số tiền chỉ gửi cho vai trò có màn Phiếu (order.pay) / Thu chi (cash.manage)', async () => {
+    const spec = specMatrix();
+    for (const role of SYSTEM_ROLES) {
+      const d = await as[role].ok('GET', '/today');
+      expect(d.revenue === null, `${role} revenue`).toBe(!spec[role].has('order.pay'));
+      expect(d.collected === null, `${role} collected`).toBe(!spec[role].has('cash.manage'));
+      expect(typeof d.groomOpen).toBe('number');
+    }
+  });
+
   it('Đặc tả mục 8: thợ grooming chỉ làm phiếu của mình (công đoạn, phát sinh, sự cố, ảnh)', async () => {
     expect((await as.groomer.ok('GET', '/auth/me')).staffId).toBe(staffA);
     expect((await as.caretaker.ok('GET', '/auth/me')).staffId).toBeNull();
