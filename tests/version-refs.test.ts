@@ -28,4 +28,9 @@ describe('Số phiên bản ghi tay', () => {
       }
     expect(bad).toEqual([]);
   });
+  it('hướng dẫn cài, bộ cài, launcher không còn tên ngành của khuôn gốc (quán, cắt tóc)', () => {
+    const files = ['docs/04-cai-dat-vps.md', 'docs/README.md', 'deploy/.env.example', 'installer/PetcareHoloAI.nsi', 'launcher/PetcareHoloAI.cs', 'package.json'];
+    const bad = files.flatMap((f) => [...read(f).matchAll(/của quán|chủ quán|cắt tóc/gi)].map((m) => `${f}: ${m[0]}`));
+    expect(bad).toEqual([]);
+  });
 });

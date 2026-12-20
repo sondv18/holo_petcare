@@ -23,7 +23,7 @@ Lệnh này:
 
 Mở `https://<tên miền>`, nhập mã khởi tạo, tạo tài khoản chủ. Mã tự xóa sau khi dùng.
 
-> **Giữ `PC_SECRET` cẩn thận.** Chuỗi này mã hóa các thông tin nhạy cảm của quán. Chép nó ra trình quản lý mật khẩu và đừng đổi.
+> **Giữ `PC_SECRET` cẩn thận.** Chuỗi này mã hóa các thông tin nhạy cảm của cửa hàng. Chép nó ra trình quản lý mật khẩu và đừng đổi.
 
 ## Thư mục trên VPS
 
