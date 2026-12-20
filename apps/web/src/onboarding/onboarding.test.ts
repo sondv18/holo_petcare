@@ -13,6 +13,7 @@ import {
   autoStartTour,
   canView,
   checklistProgress,
+  gatedSteps,
   computeChecklist,
   journeySegments,
   nextPos,
@@ -315,6 +316,23 @@ describe('Nội dung tour', () => {
     const at = src.indexOf('data-tour="od-info"');
     expect(at).toBeGreaterThan(-1);
     expect(src.slice(Math.max(0, at - 40), at)).not.toMatch(/&&\s*\(?\s*<div\s*$/);
+  });
+
+  it('Grooming, Lưu trú: bộ đếm Bước x/y tính sẵn các bước trong phiếu, không tăng dần khi phiếu mở', () => {
+    for (const id of ['groom', 'stays'] as const) {
+      const tour = TOURS.find((x) => x.id === id)!;
+      for (const desktop of [true, false]) {
+        const steps = stepsForDevice(tour, desktop);
+        const open = steps.findIndex((s) => s.advanceWhen?.appear === 'od-info');
+        const inside = steps.map((_, i) => i).filter((i) => i > open);
+        expect([...gatedSteps(tour, steps)], `${id} ${desktop}`).toEqual(inside);
+        // vào bước mở phiếu và khi phiếu mở: tổng như nhau
+        const before = stepCounter(steps.length, new Set(), open);
+        const after = stepCounter(steps.length, new Set(), open + 1);
+        expect(after.total).toBe(before.total);
+        expect(after.current).toBe(before.current + 1);
+      }
+    }
   });
 
   it('Dịch vụ & chuồng: bấm tab thì đi tiếp khi bảng hiện ra', () => {
