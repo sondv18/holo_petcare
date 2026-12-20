@@ -39,8 +39,8 @@ const sel = (n: string) => `[data-tour="${n}"]`;
 
 async function launch(): Promise<Browser> {
   const b = process.env.PC_E2E_BROWSER ?? 'msedge';
-  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true });
-  return chromium.launch({ executablePath: b, headless: true });
+  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true, args: ['--lang=vi-VN'] });
+  return chromium.launch({ executablePath: b, headless: true, args: ['--lang=vi-VN'] });
 }
 
 async function visible(page: Page, names: string[], timeout: number): Promise<boolean> {
@@ -274,6 +274,37 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
  * nội dung phiếu (hộp chi tiết) vẽ xong thì popover phải sang bước bên trong (không còn đứng ở bước cũ / "Xong"),
  * rồi đi hết các bước trong phiếu.
  */
+/** Tour Dịch vụ & chuồng: bấm tab thì popover tự sang bảng của tab đó (advanceWhen appear). */
+async function runTabClick(page: Page, label: string, viewer: { role: string; permissions: string[] }) {
+  if (!visibleTours(TOURS, viewer).some((t) => t.id === 'catalog')) return;
+  const steps = TOURS.find((t) => t.id === 'catalog')!.steps;
+  await page.goto(BASE + '/guide');
+  await page.locator('[data-guide-tour="catalog"] button').click();
+  const seen: string[] = [];
+  for (const [tab, list] of [
+    ['tab-services', 'svc-list'],
+    ['tab-kennels', 'kennel-list'],
+  ] as const) {
+    const at = steps.findIndex((s) => s.target === tab);
+    let p = await readPop(page);
+    for (let n = 0; p && p.step !== `catalog:${at}` && n < 10; n++) {
+      await clickAndWaitChange(page, '.driver-popover-next-btn', p.step);
+      p = await readPop(page);
+    }
+    if (p?.step !== `catalog:${at}`) return void errors.push(`[${label}] catalog: không tới bước ${tab} (${p?.step})`);
+    await page.locator(sel(tab)).first().click({ force: true });
+    const want = `catalog:${steps.findIndex((s) => s.target === list)}`;
+    const moved = await page
+      .waitForFunction((w) => document.querySelector('.driver-popover')?.getAttribute('data-tour-step') === w, want, { timeout: 1500 })
+      .then(() => true, () => false);
+    if (!moved) return void errors.push(`[${label}] catalog: bấm ${tab} nhưng popover không sang ${list} (đang ${(await readPop(page, 500))?.step})`);
+    seen.push(`${tab} → ${list}`);
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${label}-catalog-bam-${tab}.png`) });
+  }
+  await page.keyboard.press('Escape');
+  console.log(`  ${label} catalog bấm tab: ${seen.join(', ')}`);
+}
+
 async function runOpenOrder(page: Page, label: string, viewer: { role: string; permissions: string[] }, tourId: string, fromTarget: string, item: string) {
   if (!visibleTours(TOURS, viewer).some((t) => t.id === tourId)) return;
   const steps = TOURS.find((t) => t.id === tourId)!.steps;
@@ -286,6 +317,8 @@ async function runOpenOrder(page: Page, label: string, viewer: { role: string; p
     p = await readPop(page);
   }
   if (p?.step !== `${tourId}:${fromIdx}`) return void errors.push(`[${label}] ${tourId}: không tới bước mở phiếu (${p?.step})`);
+  const totalOf = (x: Pop | null) => /(?:Bước|Step) \d+\/(\d+)/.exec(x?.progress ?? '')?.[1] ?? '';
+  const total0 = totalOf(p);
   const items = page.locator(`${sel(fromTarget)} ${item}`);
   if (!(await items.count())) return void warn.push(`[${label}] ${tourId}: chưa có phiếu nào, không thử được phần trong phiếu`);
   await items.first().click({ force: true });
@@ -305,6 +338,8 @@ async function runOpenOrder(page: Page, label: string, viewer: { role: string; p
     const target = String(steps[Number(p.step.split(':')[1])]?.target ?? '');
     if (!target.startsWith('od-')) errors.push(`[${label}] ${tourId}: bước ${p.step} không nằm trong phiếu`);
     seen.push(target);
+    // Cập nhật 2 (pos_local 45d297d): tổng "Bước x/y" không đổi khi phiếu mở ra
+    if (totalOf(p) !== total0) errors.push(`[${label}] ${tourId}: tổng bước đổi khi mở phiếu (${total0} → ${totalOf(p)}, "${p.progress}")`);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${label}-${tourId}-trong-phieu-${String(n + 1).padStart(2, '0')}.png`) });
     if (isDone(p.next)) {
       await page.locator('.driver-popover-next-btn').click();
@@ -330,8 +365,15 @@ try {
       page.on('pageerror', (e) => errors.push(`[${acc.user}-${vp.name}] lỗi trang: ${e.message}`));
       const label = `${me.role}-${vp.name}`;
       console.log(`Kiểm tra ${label}`);
+      // locale vi-VN: ngày hiện dạng dd/mm/yyyy (tiêu đề màn Hôm nay)
+      if (me.permissions.includes('pet.view')) {
+        await page.goto(BASE + '/today');
+        const head = (await page.locator('h1').first().locator('xpath=..').innerText({ timeout: 10000 }).catch(() => '')).replace(/\s+/g, ' ');
+        if (!/\b\d{2}\/\d{2}\/\d{4}\b/.test(head)) errors.push(`[${label}] ngày trên màn Hôm nay không theo dd/mm/yyyy: "${head}"`);
+      }
       await checkSelectors(page, label, me, vp.desktop);
       await runTours(page, label, me);
+      await runTabClick(page, label, me);
       await runOpenOrder(page, label, me, 'groom', 'groom-board', 'button');
       await runOpenOrder(page, label, me, 'stays', 'stays-list', 'tbody tr');
       await runJourney(page, label, me, vp.desktop);

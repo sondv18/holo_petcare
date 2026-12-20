@@ -61,6 +61,8 @@ chỉ viết lại nội dung tour, dữ kiện checklist và chỗ nối (`adap
     đầu màn quay về bước cuối màn trước; **"Bỏ qua"** hoặc ✕ dừng cả hành trình.
   - Bộ đếm **"Màn 3/13 · Bước 2/5"**. Bước bị bỏ (vd. nút Đặt lịch với tài khoản không có quyền đặt, bảng giá khi
     chưa bấm tab) **không tính** vào bộ đếm, và nút ở bước trước nó ghi đúng "Tiếp: <màn kế> →" / "Xong".
+    Riêng các bước trong phiếu / trong tab (đứng ngay sau bước có `advanceWhen`) được tính vào tổng ngay từ đầu, nên
+    tổng không tăng dần khi phiếu mở; chỉ bỏ khỏi tổng khi người dùng bấm "Tiếp" mà không mở (lõi pos_local `45d297d`).
   - Màn tài khoản không có quyền bị bỏ khỏi chuỗi. Màn lỗi hoặc thiếu hết phần tử được bỏ qua, hành trình đi tiếp
     màn kế, không dừng.
   - Màn **Dịch vụ & chuồng** nằm cùng trang Cài đặt: bước chỉ vào tab, người dùng bấm tab thì hướng dẫn tự đi tiếp
@@ -162,8 +164,11 @@ Kịch bản e2e báo lỗi (thoát mã 1) nếu phần tử `data-tour` của m
 nếu thứ tự màn khác `journeySegments` theo quyền, số "Màn x/y" sai, bộ đếm bước vượt tổng, "Trước" ở đầu màn 2
 không về cuối màn 1, "Bỏ qua" không dừng, "Tiếp tục từ chỗ dừng" mở sai bước, hoặc ❓ > "Từ màn này đến hết" ở màn
 giữa không đi đúng tới hết. Với tour Grooming và Lưu trú, nó mở một phiếu thật và báo lỗi nếu khi phần thông tin
-phiếu đã hiện mà sau 800 ms popover chưa sang bước bên trong, hoặc hiện ít hơn 3 bước trong phiếu. Kịch bản chỉ đọc,
-không ghi dữ liệu nghiệp vụ.
+phiếu đã hiện mà sau 800 ms popover chưa sang bước bên trong, hiện ít hơn 3 bước trong phiếu, hoặc tổng "Bước x/y"
+đổi khi phiếu mở. Với tour Dịch vụ & chuồng, nó bấm tab Dịch vụ & bảng giá rồi Chuồng lưu trú và báo lỗi nếu popover
+không sang bảng của tab. Trình duyệt chạy với `--lang=vi-VN`, `locale: 'vi-VN'`, múi giờ Asia/Ho_Chi_Minh; ngày trên
+màn Hôm nay phải dạng dd/mm/yyyy. Mỗi lượt nhận tối đa 3 tài khoản: chạy hai lượt để phủ đủ 5 vai trò. Kịch bản chỉ
+đọc, không ghi dữ liệu nghiệp vụ.
 
 ## Chép sang app HOLO khác
 
