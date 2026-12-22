@@ -766,4 +766,7 @@ export const EN: Record<string, string> = {
     "No files yet. A day's file is created after that day ends (no file is created for a day without tickets).",
   'Tên file không hợp lệ': 'Invalid file name',
   'File không tồn tại': 'File does not exist',
+  'Có phiên bản mới {v}.': 'Version {v} is available.',
+  'Xem và tải về': 'View and download',
+  'Ẩn thông báo phiên bản này': 'Hide this version notice',
 };
