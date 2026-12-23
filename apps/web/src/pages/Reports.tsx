@@ -31,7 +31,7 @@ export function ReportSection() {
         </div>
       </div>
       <div className="mb-3 hidden text-sm print:block">
-        {p.from} → {p.to}
+        {fmtDate(p.from)} → {fmtDate(p.to)}
       </div>
       {!r ? (
         <Loading />
